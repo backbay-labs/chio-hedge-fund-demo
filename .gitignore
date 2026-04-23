@@ -1,0 +1,12 @@
+node_modules/
+# Timestamped runs (the exemplar-run.* files are kept as the reference artifact).
+evidence/run-*
+evidence/*.cast
+evidence/*.typescript
+evidence/*.timings
+!evidence/exemplar-run.*
+# Keep outgoing emails ephemeral.
+outgoing-emails/
+# Misc.
+*.tsbuildinfo
+.DS_Store

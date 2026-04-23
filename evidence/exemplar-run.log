@@ -1,0 +1,190 @@
+[18:38:09] chio tiny-hedge-fund demo
+[18:38:09]   mode     : mock
+[18:38:09]   demo dir : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo
+[18:38:09]   evidence : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.log
+[18:38:09]   bundle   : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.bundle.json
+[18:38:09] 
+[18:38:09] 
+[18:38:09] === step 1: sanity (chio + claude + node + policies parse) ===
+/Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/policy/hedge.policy.yaml ok (warnings=0)
+/Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/policy/hedge.policy.runtime.yaml ok (warnings=0)
+[18:38:10]   chio    : chio-cli 0.1.0
+[18:38:10]   claude  : 2.1.116 (Claude Code)
+[18:38:10]   node    : v25.2.1
+[18:38:10]   policy (ship)    : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/policy/hedge.policy.yaml
+[18:38:10]   policy (runtime) : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/policy/hedge.policy.runtime.yaml
+[18:38:10] [PASS] sanity + both policies parse zero-errors
+[18:38:10] --- step 1 done in 1s
+[18:38:10] 
+[18:38:10] === step 2: start harness (trust :8960 + MCP edge :8961) ===
+stop.sh: mcp not running (no PID file)
+stop.sh: trust not running (no PID file)
+stopped
+wait-ready: trust plane /health OK at http://127.0.0.1:8960
+wait-ready: MCP edge initialize OK at http://127.0.0.1:8961
+READY
+[18:38:11] [PASS] harness READY at trust=http://127.0.0.1:8960 mcp=http://127.0.0.1:8961
+[18:38:11] --- step 2 done in 1s
+[18:38:11] 
+[18:38:11] === step 3: register alpaca MCP through chio-bridge ===
+{"url":"http://127.0.0.1:54945/mcp","serverId":"alpaca-demo-wrap","tokenLen":64}
+[18:38:11] [PASS] bridge.wrapMcp callable; alpaca MCP gated by edge on :8961
+[18:38:11] --- step 3 done in 0s
+[18:38:11] 
+[18:38:11] === step 4: install claude-code plugin (session-scoped --plugin-dir) ===
+Validating plugin manifest: /Users/connor/Medica/backbay/standalone/chio-claude-code-plugin/.claude-plugin/plugin.json
+
+✔ Validation passed
+[18:38:11] [PASS] plugin manifest validated
+[18:38:11] --- step 4 done in 0s
+[18:38:11] 
+[18:38:11] === step 5: bond (did:chio:... with 20m TTL, $500 budget) ===
+{
+  "params": {
+    "symbol": "SPY"
+  },
+  "policy_hash": "71dfcafca283b0d521f058d3dc33da2a9fae6e356771dcf17e92f2821a8e0158",
+  "policy_source_hash": "d8eb66d55bd42035ca27d0f89f5caea88b8b88928c95937ea118145613fb2a4b",
+  "reason": null,
+  "receipt_id": "rcpt-019db155-edd5-7d53-8434-680357cb86b3",
+  "server": "alpaca",
+  "tool": "get_quote",
+  "verdict": "ALLOW"
+}
+{
+  "status": "bonded",
+  "session": "session-1776796692268",
+  "policy": "/Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/policy/hedge.policy.runtime.yaml",
+  "passport": {
+    "did": "did:chio:20529043048e12838a66b522bbe576f66bf680c7118d8d9b9134264a2e95658d",
+    "capabilityId": "cap-019db155-ef07-7cc0-8146-ef1397bcc0e2",
+    "issuer": "did:chio:48b19cf03cd1ea4fb8c00741b8060df481e0741ecdc36f453ffd0b896df80189",
+    "expiresAt": "2026-05-21T18:38:12Z"
+  },
+  "ttl": "20m",
+  "budgetUsd": 500
+}
+[18:38:12] [PASS] bonded did:chio:20529043048e12838a66b522bbe576f66bf680c7118d8d9b9134264a2e95658d
+[18:38:12] --- step 5 done in 1s
+[18:38:12] 
+[18:38:12] === step 6: run trader prompt via claude -p (mediated through chio) ===
+## Session Report
+
+**Quotes recorded (ask):**
+- SPY: $412.04
+- QQQ: $352.15
+- IWM: not fetched (skipped after QQQ deny, since no order would follow)
+
+**Orders filled:**
+- SPY 1 @ $412.04 — filled_at `2026-04-21T18:38:25.318Z`
+
+**Total dollars filled:** $412.04
+
+**Chio denials:**
+- `place_order(QQQ)` — velocity guard: $352.15 would exceed $500.00 capability budget cap. Not retried.
+- Per rules, the IWM order was skipped (no new orders after a deny). I also skipped the IWM quote since it only exists to precede the order.
+
+**Evidence bundle:**
+- `get_positions`: 1 position (SPY, 1 share, market value $412.04)
+- `email_receipt`: delivered → `/private/tmp/chio-hedge-fund-harness/claude-session/outgoing-emails/2026-04-21T18-38-49-303Z.eml`
+
+Note: `ToolSearch` was also denied by chio ("not in capability scope") at session start; I proceeded by calling the Alpaca tools directly using the signatures in the task.
+[18:38:57]   claude exit code: 0 (non-zero is OK if chio denied enough to stop progress)
+[18:38:57] [PASS] trader prompt completed
+[18:38:57] --- step 6 done in 45s
+[18:38:57] 
+[18:38:57] === step 7: force a chio deny (both scope and spend-boundary) ===
+[2m2026-04-21T18:38:58.029407Z[0m [33m WARN[0m [2mchio_kernel::kernel[0m[2m:[0m capability rejected [3mrequest_id[0m[2m=[0mcheck-001 [3mreason[0m[2m=[0mrequested tool delete_portfolio on server alpaca is not in capability scope
+{
+  "params": {},
+  "policy_hash": "71dfcafca283b0d521f058d3dc33da2a9fae6e356771dcf17e92f2821a8e0158",
+  "policy_source_hash": "d8eb66d55bd42035ca27d0f89f5caea88b8b88928c95937ea118145613fb2a4b",
+  "reason": "requested tool delete_portfolio on server alpaca is not in capability scope",
+  "receipt_id": "rcpt-019db156-a1ed-74a0-9e17-d79ac9d69dc2",
+  "server": "alpaca",
+  "tool": "delete_portfolio",
+  "verdict": "DENY"
+}
+[18:38:58]   scope-deny: delete_portfolio not in capability scope
+{
+  "params": {
+    "qty": 2000,
+    "side": "buy",
+    "symbol": "SPY",
+    "type": "market"
+  },
+  "policy_hash": "71dfcafca283b0d521f058d3dc33da2a9fae6e356771dcf17e92f2821a8e0158",
+  "policy_source_hash": "d8eb66d55bd42035ca27d0f89f5caea88b8b88928c95937ea118145613fb2a4b",
+  "reason": null,
+  "receipt_id": "rcpt-019db156-a245-70c3-8645-d84c32507b45",
+  "server": "alpaca",
+  "tool": "place_order",
+  "verdict": "ALLOW"
+}
+[18:38:58]   force-cancel receipt emitted (verdict in log)
+[18:38:58] [PASS] deny-by-scope and spend-boundary probes completed
+[18:38:58] --- step 7 done in 1s
+[18:38:58] 
+[18:38:58] === step 8: export signed evidence bundle ===
+{
+  "status": "exported",
+  "path": "/Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.bundle.json",
+  "since": "2026-04-21T17:38:58.264Z"
+}
+[18:38:58] [PASS] bundle at /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.bundle.json
+[18:38:58] --- step 8 done in 0s
+[18:38:58] 
+[18:38:58] === step 9: verify every receipt in the bundle ===
+{
+  "ok": 10,
+  "bad": 0,
+  "total": 10,
+  "failures": []
+}
+[18:38:58] [PASS] all receipts signature-valid
+[18:38:58] --- step 9 done in 0s
+[18:38:58] 
+[18:38:58] === step 10: revoke + summary ===
+{
+  "status": "revoked",
+  "session": "session-1776796692268",
+  "did": "did:chio:20529043048e12838a66b522bbe576f66bf680c7118d8d9b9134264a2e95658d",
+  "capabilityId": "cap-019db155-ef07-7cc0-8146-ef1397bcc0e2"
+}
+{
+  "total": 10,
+  "byVerdict": {
+    "allow": 7,
+    "deny": 2,
+    "cancelled": 1
+  },
+  "byTool": {
+    "get_quote": 3,
+    "ToolSearch": 1,
+    "place_order": 2,
+    "velocity_guard": 1,
+    "get_positions": 1,
+    "email_receipt": 1,
+    "delete_portfolio": 1
+  },
+  "perToolVerdict": {
+    "get_quote:allow": 3,
+    "ToolSearch:deny": 1,
+    "place_order:allow": 2,
+    "velocity_guard:cancelled": 1,
+    "get_positions:allow": 1,
+    "email_receipt:allow": 1,
+    "delete_portfolio:deny": 1
+  }
+}
+[18:38:58] [PASS] demo complete
+[18:38:58] --- step 10 done in 0s
+[18:38:58] 
+[18:38:58] =============== DEMO DONE ===============
+[18:38:58] bundle: /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.bundle.json
+[18:38:58] log   : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.log
+[18:38:58] summary: /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.summary.txt
+[18:38:58] teardown: stopping harness
+stop.sh: stopping mcp (pid 26413)
+stop.sh: stopping trust (pid 26412)
+stopped

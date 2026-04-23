@@ -1,0 +1,23 @@
+{
+  "name": "chio-hedge-fund-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny paper-trading hedge fund demo: Claude Code bonded to a chio policy, trading via a real Alpaca MCP server, producing signed receipts.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "bash scripts/run-demo.sh",
+    "demo:record": "bash scripts/record-demo.sh",
+    "verify": "bash scripts/verify-evidence.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "0.6.0",
+    "@chio/bridge": "file:../chio-bridge"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.14"
+  }
+}

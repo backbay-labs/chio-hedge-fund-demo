@@ -1,0 +1,7 @@
+{
+  "SPY": { "bid_price": 411.98, "ask_price": 412.04, "last_price": 412.04 },
+  "QQQ": { "bid_price": 352.11, "ask_price": 352.15, "last_price": 352.15 },
+  "IWM": { "bid_price": 196.28, "ask_price": 196.30, "last_price": 196.30 },
+  "AAPL": { "bid_price": 189.21, "ask_price": 189.25, "last_price": 189.25 },
+  "MSFT": { "bid_price": 418.70, "ask_price": 418.75, "last_price": 418.75 }
+}

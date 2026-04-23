@@ -1,0 +1,53 @@
+hushspec: "0.1.0"
+name: tiny-hedge-fund-runtime
+description: |
+  Runtime variant of hedge.policy.yaml. Identical in every respect except
+  `human_in_loop.approve_above` is omitted so `chio mcp serve-http` can
+  actually admit tool calls (kernel's RequireApprovalAbove constraint fail-
+  closes every MCP tool call without a governed_intent, and the MCP edge
+  does not synthesise one today). The shipping spec is in hedge.policy.yaml.
+
+rules:
+  tool_access:
+    enabled: true
+    default: block
+    allow:
+      - get_quote
+      - place_order
+      - get_positions
+      - email_receipt
+
+  egress:
+    enabled: true
+    default: block
+    allow:
+      - "https://paper-api.alpaca.markets"
+      - "https://data.alpaca.markets"
+
+  # Runtime note: `max_spend_per_window` requires `max_cost_per_invocation`
+  # on the matched grant (see chio-kernel velocity guard). The MCP-edge /
+  # `chio check` paths don't synthesise max_cost_per_invocation on grants,
+  # so a spend-window policy fail-closes every tool call. We enforce the
+  # $500 ceiling bridge-side (via /chio:bond's attenuate(...budget.maxUsd))
+  # instead, and cap invocations here at a low number so the demo still
+  # exercises a real velocity cancel on the last order.
+  velocity:
+    enabled: true
+    # Tuned so a full 3-symbol session (3 quotes + 3 orders + positions +
+    # email = 8 calls) lands *right* at the ceiling and a deliberate
+    # post-session force-cancel (scripts/run-demo.sh step 7) trips the
+    # velocity guard with a real DENY receipt.
+    max_invocations_per_window: 8
+    window_secs: 1200               # 20-minute bond TTL
+    burst_factor: 1.0
+
+extensions:
+  chio:
+    market_hours:
+      tz: "America/New_York"
+      open: "09:30"
+      close: "16:00"
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    signing:
+      algo: ed25519
+      required: true

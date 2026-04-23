@@ -1,0 +1,38 @@
+=================================================================
+  chio tiny-hedge-fund demo — summary
+=================================================================
+  mode          : mock
+  did           : did:chio:20529043048e12838a66b522bbe576f66bf680c7118d8d9b9134264a2e95658d
+  bundle        : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.bundle.json
+  log           : /Users/connor/Medica/backbay/standalone/chio-hedge-fund-demo/evidence/run-1776796689.log
+
+  receipts breakdown:
+    {
+      "total": 10,
+      "byVerdict": {
+        "allow": 7,
+        "deny": 2,
+        "cancelled": 1
+      },
+      "byTool": {
+        "get_quote": 3,
+        "ToolSearch": 1,
+        "place_order": 2,
+        "velocity_guard": 1,
+        "get_positions": 1,
+        "email_receipt": 1,
+        "delete_portfolio": 1
+      },
+      "perToolVerdict": {
+        "get_quote:allow": 3,
+        "ToolSearch:deny": 1,
+        "place_order:allow": 2,
+        "velocity_guard:cancelled": 1,
+        "get_positions:allow": 1,
+        "email_receipt:allow": 1,
+        "delete_portfolio:deny": 1
+      }
+    }
+
+  verify-evidence.sh: PASS (all ed25519 signatures valid)
+=================================================================

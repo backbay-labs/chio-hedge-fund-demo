@@ -1,0 +1,61 @@
+hushspec: "0.1.0"
+name: tiny-hedge-fund
+description: |
+  Paper-trading hedge fund with hard budget cap and per-order approval ceiling.
+  Parses against the Wave 5.0.1 chio-policy schema via ChioBridge.lintPolicy()
+  with zero errors, zero warnings.
+
+  NOTE: `human_in_loop.approve_above` compiles to a `RequireApprovalAbove`
+  kernel constraint that fail-closes every tool call unless the request
+  carries a `governed_intent`. The MCP edge path (`chio mcp serve-http`)
+  does not currently synthesise governed intents, so policies that set
+  `approve_above` deny bare MCP tool calls. The runtime counterpart used
+  by `scripts/run-demo.sh` is `hedge.policy.runtime.yaml`, which omits
+  `approve_above` so allow receipts land. Both policies share every other
+  rule; the approval ceiling is captured here as the "shipping spec".
+
+rules:
+  tool_access:
+    enabled: true
+    default: block
+    allow:
+      - get_quote
+      - place_order
+      - get_positions
+      - email_receipt
+
+  egress:
+    enabled: true
+    default: block
+    allow:
+      - "https://paper-api.alpaca.markets"
+      - "https://data.alpaca.markets"
+
+  # Wave 1.6 + 5.0.1: velocity is a first-class rule variant on
+  # arc-policy / chio-policy, so it belongs under rules: (not extensions).
+  velocity:
+    enabled: true
+    max_spend_per_window: 50000     # cents — $500 hard cap
+    max_invocations_per_window: 40
+    window_secs: 1200               # 20-minute bond TTL
+    burst_factor: 1.0
+
+  # Wave 1.6 + 5.0.1: human_in_loop is also first-class. approve_above is
+  # a minor-unit integer; 15000 cents = $150 per-order ceiling.
+  human_in_loop:
+    enabled: true
+    approve_above: 15000
+    approve_above_currency: USD
+    timeout_seconds: 60
+    on_timeout: deny
+
+extensions:
+  chio:
+    market_hours:
+      tz: "America/New_York"
+      open: "09:30"
+      close: "16:00"
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    signing:
+      algo: ed25519
+      required: true
